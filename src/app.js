@@ -1,7 +1,8 @@
-
 import Fastify from 'fastify';
+import fastifyJwt from '@fastify/jwt';
 import databasePlugin from './plugins/database.js';
 import userRoutes from './routes/user.routes.js';
+import authRoutes from './routes/auth.routes.js';
 
 export const buildApp = async () => {
 
@@ -20,6 +21,17 @@ export const buildApp = async () => {
         connectionLimit: 10
     });
 
+    // Register JWT plugin
+    fastify.register(fastifyJwt, {
+        secret: process.env.JWT_SECRET,
+        sign: { expiresIn: '1h' }
+    });
+
+    // Register auth routes
+    fastify.register(authRoutes, {
+        prefix: '/api/auth'
+    });
+
     // Register user routes
     fastify.register(userRoutes, {
         prefix: '/api'
@@ -32,6 +44,13 @@ export const buildApp = async () => {
             return reply.code(409).send({
                 success: false,
                 message: 'Email already exists'
+            });
+        }
+
+        if (error.statusCode >= 400 && error.statusCode < 500) {
+            return reply.code(error.statusCode).send({
+                success: false,
+                message: error.message
             });
         }
 

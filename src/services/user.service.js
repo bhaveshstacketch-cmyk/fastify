@@ -3,7 +3,7 @@ export const getAllUsers = async (fastify) => {
 
     const [rows] = await fastify.mysql.pool
         .promise()
-        .execute('SELECT * FROM users ORDER BY id DESC');
+        .execute('SELECT id, name, email, role, created_at, updated_at FROM users ORDER BY id DESC');
 
     return rows;
 };
@@ -13,7 +13,7 @@ export const getUserById = async (fastify, id) => {
     const [rows] = await fastify.mysql.pool
         .promise()
         .execute(
-            'SELECT * FROM users WHERE id = ?',
+            'SELECT id, name, email, role, created_at, updated_at FROM users WHERE id = ?',
             [id]
         );
 
